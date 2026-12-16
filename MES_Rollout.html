@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>量産ラインのMES導入　開発着手の条件と段階導入案</title>
+<style>
+:root{--navy:#102e54;--blue:#164996;--sea:#007663;--teal:#0a7a72;--mint:#e3f5f1;--gold:#aa540e;--tangerine:#e48a35;--muted:#425971;--line:#b5c6d2;--ink:#17324d;--bg:#edf2f5;--paper:#fff;--scale:1;--bar:56px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:var(--ink);background:var(--bg);font-feature-settings:"palt" 0;-webkit-text-size-adjust:100%}
+p,h1,h2,h3,figure{margin:0}
+strong{font-weight:700}a{color:var(--blue)}svg{font-family:inherit;display:block;overflow:visible}
+button{font:inherit;cursor:pointer;color:inherit;border:none;background:transparent;border-radius:5px}
+button:disabled{opacity:.36;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #e59542;outline-offset:1px}
+button:hover:not(:disabled){background:#e1eaf2}
+[hidden]{display:none!important}
+#deck{width:1600px;margin:0 auto}
+.slide{background:#fff;position:relative;width:1600px;height:900px;padding:0;overflow:hidden;break-after:page}
+.slide:last-child{break-after:auto}
+
+
+#controls,#article,#toc{display:none}
+@media screen{
+ body.js{height:100vh;height:100dvh;overflow:hidden}
+ body.js #stage{position:relative;width:100%;height:calc(100% - var(--bar));overflow:hidden}
+ body.js #deck{position:absolute;left:50%;top:50%;height:900px;margin:0;transform:translate(-50%,-50%) scale(var(--scale));transform-origin:center}
+ body.js .slide{display:none}
+ body.js .slide.active{display:block}
+ 
+ body.js #controls{height:var(--bar);background:white;position:fixed;bottom:0;left:0;right:0;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));border-top:1px solid #d4e0e9;display:flex;justify-content:space-between;align-items:center;color:var(--navy);font-size:15px;z-index:3}
+ .tools{display:flex;align-items:center;gap:5px}
+ .tools button{padding:8px 12px;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:500}
+ .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+ .tools button[aria-pressed=true]{background:#d9ebf1;color:#005e55}
+ #count{font-weight:700;min-width:76px;font-variant-numeric:tabular-nums;display:inline-block;text-align:center}
+ #track{position:absolute;top:-3px;left:0;height:3px;background:#a6c4d1;width:100%}
+ #part{display:block;height:100%;background:#038476}
+ #article{position:relative;height:calc(100% - var(--bar));overflow:auto;overscroll-behavior:contain}
+ body.read #stage{display:none}
+ body.js.read #article{display:block}
+ .prose{margin:30px auto 65px;width:min(calc(100% - 35px),1060px);background:white;padding:clamp(20px,5vw,68px);line-height:1.97;font-size:18px;color:#162f4b;overflow-wrap:anywhere}
+ .prose h1{font-size:clamp(25px,3.2vw,39px);line-height:1.5;margin-bottom:4px}
+ .prose h2{font-size:clamp(22px,2.5vw,28px);line-height:1.55;margin:0 0 24px;color:var(--navy)}
+ .prose>section{padding:40px 0 22px;border-top:1px solid #bdcdd8}
+ .prose>section p{margin:1.05em 0}
+ .prose>p{color:var(--muted);margin:10px 0 32px;font-size:15px}
+ .prose strong{color:#005e57}
+ .scroller{overflow-x:auto;margin:30px auto;max-width:100%}
+ .prose table{border-collapse:collapse;font-size:16px;line-height:1.7;width:100%;min-width:670px}
+ .prose td,.prose th{border-bottom:1px solid var(--line);text-align:left;padding:13px 12px;vertical-align:top}
+ .prose tr>:first-child{width:22%;font-weight:700}
+ .prose th{background:var(--navy);color:white}
+ .prose tbody tr:nth-child(2n){background:#f1f6f7}
+ #toc[open]{display:block;border:0;max-height:min(86vh,900px);padding:20px 26px 24px;width:min(700px,94%);background:white;color:var(--navy);border-radius:9px}
+ #toc::backdrop{background:rgba(10,32,52,.64)}
+ #toc header{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+ #toc h2{font-size:22px}
+ #toc #close{font-size:29px;padding:0 13px}
+ #toc nav button{display:flex;align-items:flex-start;border-top:1px solid #dde5ed;border-radius:0;padding:13px 8px;width:100%;text-align:left;line-height:1.55;font-size:16px}
+ #toc nav b{min-width:42px;color:var(--sea)}
+ #toc nav button[aria-current=true]{background:#e6f5f2;font-weight:700}
+ body:fullscreen{background:#0a1724}
+ body:fullscreen #controls{background:#0a1724;color:#fff;border:0}
+ body:fullscreen #track{background:#16273a}
+ body:fullscreen button:hover{color:var(--navy)}
+ @media(max-width:720px),(max-height:510px){:root{--bar:45px}.tools{gap:1px}.tools button{padding:4px 9px}.tools .hideSm{display:none}#count{min-width:61px;font-size:14px}#controls{font-size:14px}#toc{padding:14px!important}.prose{width:100%;margin:0 auto 25px;font-size:16px;padding:25px 20px}.prose>section{padding:24px 0 14px}.prose h2{margin-bottom:15px}.scroller{margin:21px -2px}.prose table{min-width:0;font-size:15px}.prose thead{position:absolute;clip:rect(0 0 0 0);height:1px;overflow:hidden}.prose table,.prose tbody,.prose tr,.prose td{display:block}.prose td{border:none;padding:8px 10px}.prose tr td:first-child{width:100%;font-size:16px;color:white;background:var(--navy)}.prose td:not(:first-child)::before{display:block;content:attr(data-label);color:#006657;font-weight:700}.prose tr{margin-bottom:13px;border-bottom:1px solid #d8e1ea}}
+ @media(max-width:470px){#print{display:none}.tools button{padding:4px 8px}.tools #tocbtn svg{display:none}}
+ @media(max-width:350px){#full{display:none}.tools button{padding:4px 6px}}
+}
+@page{size:1600px 900px;margin:0}
+@media print{
+ html,body{background:#fff!important;overflow:visible!important;height:auto;width:1600px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #controls,#article,#toc,noscript{display:none!important}
+ #stage,#deck{width:1600px;height:auto;position:static;overflow:visible;transform:none}
+ .slide{display:block!important;break-inside:avoid;page-break-inside:avoid}
+ 
+}
+@media screen{
+ .illustration{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:white;margin:4px auto 30px;outline:1px solid #cad7df;cursor:zoom-in}
+ .illustration .mini{position:absolute;width:1600px;height:900px;top:0;left:0;transform-origin:left top;transform:scale(var(--mini))}
+ body.js .illustration .slide{display:block;pointer-events:none}
+ 
+ .prose>section:first-child{border-top:none;padding-top:0}
+ .prose>section h2{font-feature-settings:"palt" 1}
+ .prose .before{margin-bottom:30px}
+ body:not(.js) #deck,body:not(.js) .slide{max-width:100%;height:auto}
+ body:not(.js) .slide>svg{max-width:100%;height:auto}
+}
+
+</style>
+</head>
+<body>
+<main id="stage" aria-label="量産ラインのMES導入">
+<div id="deck">
+<section class="slide s1" id="s1" aria-label="量産ラインのMES導入　開発着手の条件と段階導入案">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="量産ラインのMES導入　開発着手の条件と段階導入案">
+<title>量産ラインのMES導入　開発着手の条件と段階導入案</title>
+<rect x="0" y="0" width="1600" height="900" fill="#0d2c50"/>
+<text x="102" y="123" fill="#bad2e9" font-size="28" font-weight="400" text-anchor="start">新規量産ライン　社内協議案</text>
+<text x="94" y="439" fill="#ffffff" font-size="106" font-weight="700" text-anchor="start">量産ラインのMES導入</text>
+<text x="99" y="564" fill="#86e5cf" font-size="68" font-weight="700" text-anchor="start">開発着手の条件と段階導入案</text>
+<text x="102" y="803" fill="#cedff1" font-size="26" font-weight="400" text-anchor="start">2026年12月16日</text>
+</svg>
+</section>
+<section class="slide s2" id="s2" aria-label="投入順は人が決め、照合と記録は初期から共通にする">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="投入順は人が決め、照合と記録は初期から共通にする">
+<title>投入順は人が決め、照合と記録は初期から共通にする</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">投入順は人が決め、照合と記録は初期から共通にする</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">製造実行システム（MES）に指示を出す人や仕組みが変わっても、同じ条件で処理を許可する</text>
+<g transform="translate(88 239)"><defs>
+      <marker id="f-blue" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#134f91"/></marker>
+      <marker id="f-teal" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#007663"/></marker>
+    </defs>
+    <text x="0" y="40" class="small gold bold" font-size="24" fill="#aa540e" font-weight="700">初期稼働</text>
+    <text x="0" y="98" class="head" font-size="35" fill="#102e54" font-weight="700">人が指図を登録</text>
+    <text x="0" y="148" font-size="27" fill="#17324d" font-weight="400">Excel取込または手入力</text>
+    <text x="0" y="190" font-size="27" fill="#17324d" font-weight="400">投入順と搬送先を選ぶ</text>
+    <text x="0" y="279" class="small green bold" font-size="24" fill="#007663" font-weight="700">将来の自動実行</text>
+    <text x="0" y="335" class="head" font-size="35" fill="#102e54" font-weight="700">計画システムが指示</text>
+    <text x="0" y="385" font-size="27" fill="#17324d" font-weight="400">実績に応じて順序を更新</text>
+    <path d="M373 114H462V221H532" stroke="#bd650e" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M373 347H462V221" stroke="#087967" fill="none" stroke-width="5" stroke-dasharray="12 11" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="462" cy="221" r="10" fill="#114d91"/>
+    <path d="M462 221H558" stroke="#134f91" stroke-width="5" marker-end="url(#f-blue)" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="576" y="42" width="424" height="359" fill="#e8f2fa"/>
+    <g text-anchor="middle">
+      <text x="788" y="110" class="head" font-size="35" fill="#102e54" font-weight="700">MESが処理可否を照合</text>
+      <path d="M622 139H954" stroke="#a7bfd6" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="788" y="193" font-size="27" fill="#17324d" font-weight="400">指図と基板ID</text>
+      <text x="788" y="243" font-size="27" fill="#17324d" font-weight="400">工程順と保留の有無</text>
+      <text x="788" y="293" font-size="27" fill="#17324d" font-weight="400">装置とレシピの適合</text>
+      <text x="788" y="365" class="green bold" font-size="27" fill="#007663" font-weight="700">基板ごとに実績を記録</text>
+    </g>
+    <path d="M1001 158H1231" stroke="#134f91" stroke-width="5" marker-end="url(#f-blue)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1117" y="131" text-anchor="middle" class="small navy bold" font-size="24" fill="#102e54" font-weight="700">処理許可</text>
+    <path d="M1247 341H1003" stroke="#007663" stroke-width="5" marker-end="url(#f-teal)" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1124" y="315" text-anchor="middle" class="small green bold" font-size="24" fill="#007663" font-weight="700">処理結果</text>
+    <g text-anchor="middle">
+      <text x="1330" y="178" class="head" font-size="35" fill="#102e54" font-weight="700">装置</text>
+      <text x="1330" y="230" font-size="27" fill="#17324d" font-weight="400">対象基板を</text>
+      <text x="1330" y="270" font-size="27" fill="#17324d" font-weight="400">処理する</text>
+    </g>
+    <path d="M1330 293V341H1247" stroke-width="5" stroke="#007663" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">初期から、基板IDで処理履歴をたどり、装置異常から影響を受けた基板を絞り込めるようにする。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">02</text>
+</svg>
+</section>
+<section class="slide s3" id="s3" aria-label="どこまで手動で始めるか、工程ごとに3案を比べる">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="どこまで手動で始めるか、工程ごとに3案を比べる">
+<title>どこまで手動で始めるか、工程ごとに3案を比べる</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">どこまで手動で始めるか、工程ごとに3案を比べる</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">B案を軸に、初期稼働に間に合うか、自動実行までにどれだけ追加作業が生じるかを確認する</text>
+<rect x="88" y="230" width="195.2" height="72" fill="#102e54"/>
+<text x="105" y="276.08" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">比較項目</text>
+<rect x="283" y="230" width="413.2" height="72" fill="#102e54"/>
+<text x="300" y="276.08" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">A　手動中心</text>
+<rect x="696" y="230" width="420.2" height="72" fill="#007663"/>
+<text x="713" y="276.08" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">B　一部自動化</text>
+<rect x="1116" y="230" width="396.2" height="72" fill="#102e54"/>
+<text x="1133" y="276.08" fill="#ffffff" font-size="28" font-weight="700" text-anchor="start">C　一括自動化</text>
+<text x="105" y="368.72" fill="#102e54" font-size="27" font-weight="700" text-anchor="start">初期の分担</text>
+<text x="300" y="348.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">人が投入先を選び、装置を</text>
+<text x="300" y="388.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">操作して搬送完了を確認</text>
+<rect x="696" y="302" width="420" height="114" fill="#e2f4ef"/>
+<text x="713" y="348.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">人が順序と行き先を選び、</text>
+<text x="713" y="388.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">システムが照合して記録</text>
+<text x="1133" y="348.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">計画から搬送、処理開始、</text>
+<text x="1133" y="388.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">実績返却までを連携</text>
+<rect x="88" y="414.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="482.72" fill="#102e54" font-size="27" font-weight="700" text-anchor="start">選べる条件</text>
+<text x="300" y="462.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">既存画面を使え、繁忙時も</text>
+<text x="300" y="502.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">人の確認が間に合う</text>
+<rect x="696" y="416" width="420" height="114" fill="#e2f4ef"/>
+<text x="713" y="462.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">手動と自動が混在しても</text>
+<text x="713" y="502.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">基板を追跡できる</text>
+<text x="1133" y="462.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">関連システムがそろい、</text>
+<text x="1133" y="502.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">実機で一貫試験ができる</text>
+<rect x="88" y="528.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="596.72" fill="#102e54" font-size="27" font-weight="700" text-anchor="start">主な負担</text>
+<text x="300" y="576.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">暫定画面の開発と撤去、</text>
+<text x="300" y="616.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">転記の照合、移行時の試験</text>
+<rect x="696" y="530" width="420" height="114" fill="#e2f4ef"/>
+<text x="713" y="576.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">操作権限の切替、手動と</text>
+<text x="713" y="616.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">自動の両方の試験</text>
+<text x="1133" y="576.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">初期の連携開発、他設備の</text>
+<text x="1133" y="616.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">遅れに伴う日程調整</text>
+<rect x="88" y="642.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="693.72" fill="#102e54" font-size="27" font-weight="700" text-anchor="start">見積の根拠</text>
+<text x="300" y="693.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">ピーク時の作業時間</text>
+<rect x="696" y="644" width="420" height="80" fill="#e2f4ef"/>
+<text x="713" y="693.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">共通化できる機能と差分</text>
+<text x="1133" y="693.72" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">実機を使える日数</text>
+<rect x="88" y="722.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">既存機能で手動運用が成立する工程はA、標準で自動連携できる工程はCも候補に残す。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">03</text>
+</svg>
+</section>
+<section class="slide s4" id="s4" aria-label="複合装置は、手動で開始しても基板の追跡が必要">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="複合装置は、手動で開始しても基板の追跡が必要">
+<title>複合装置は、手動で開始しても基板の追跡が必要</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">複合装置は、手動で開始しても基板の追跡が必要</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">一つの搬送部から同型機3台に基板を振り分ける例で、初期から装置に必要な機能を確認する</text>
+<g transform="translate(88 252)"><defs><marker id="mech" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#007663"/></marker></defs><text x="322" y="32" class="small navy bold" text-anchor="middle" font-size="24" fill="#102e54" font-weight="700">統合コントローラが搬送順と行き先を管理</text>
+      <path d="M83 76V58H632V76" stroke="#507396" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="87" y="136" text-anchor="middle" class="bold" font-size="27" fill="#17324d" font-weight="700">カセット</text>
+      <path d="M8 166V322H169V166" stroke="#284765" stroke-width="7" fill="#eff4f8" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#a9bed0"><rect x="20" y="176" width="136" height="11"/><rect x="20" y="205" width="136" height="11"/><rect x="20" y="263" width="136" height="11"/><rect x="20" y="292" width="136" height="11"/></g>
+      <rect x="20" y="234" width="136" height="11" fill="#007663"/>
+      <text text-anchor="middle" x="89" y="373" class="small green bold" font-size="24" fill="#007663" font-weight="700">スロット03</text>
+      <path d="M168 239H273" stroke-width="6" stroke="#007663" marker-end="url(#mech)" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <g stroke="#9ab2c4" stroke-width="4" fill="none" stroke-dasharray="7 10"><path d="M421 197H472V132H550"/><path d="M421 281H472V346H550"/></g>
+      <circle fill="#e2f5f0" stroke="#007663" stroke-width="3" cx="358" cy="239" r="81"/>
+      <text class="bold green" x="358" y="232" text-anchor="middle" font-size="27" fill="#007663" font-weight="700">搬送部</text><text x="358" y="266" text-anchor="middle" class="small green" font-size="24" fill="#007663" font-weight="400">EFEM</text>
+      <path d="M439 239H548" fill="none" stroke="#007663" stroke-width="6" marker-end="url(#mech)" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="558" y="94" width="184" height="76" fill="#e7eef5"/>
+      <rect x="558" y="201" width="184" height="76" fill="#007663"/>
+      <rect x="558" y="308" width="184" height="76" fill="#e7eef5"/>
+      <g text-anchor="middle"><text x="650" y="143" class="bold" font-size="27" fill="#17324d" font-weight="700">処理機 A</text><text x="650" y="249" class="bold white" font-size="27" fill="#ffffff" font-weight="700">処理機 B</text><text x="650" y="356" class="bold" font-size="27" fill="#17324d" font-weight="700">処理機 C</text></g>
+      <text class="tiny" x="742" y="430" text-anchor="end" font-size="21" fill="#425971" font-weight="400">実線は基板の行き先の例、破線は他の候補</text>
+    </g>
+<text x="901" y="268" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">手動と自動の両方で使う機能</text>
+<text x="901" y="320" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">スロットと基板IDの対応、処理機への振り分け、</text>
+<text x="901" y="362" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">処理結果と回収先の記録。</text>
+<text x="901" y="434" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">手動にした場合の追加作業</text>
+<text x="901" y="486" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">個別の指示画面や誤操作を防ぐ仕組みを、</text>
+<text x="901" y="528" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">既存機能でどこまで賄えるか確認する。</text>
+<text x="901" y="600" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">遠隔実行に移る場合の追加作業</text>
+<text x="901" y="652" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">上位の指示を受け付ける条件、操作権限の切替、</text>
+<text x="901" y="694" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">通信が復旧した後の照合を決める。</text>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">メーカーに、共通機能の開発と、手動時・自動時だけに必要な開発を分けた見積を依頼する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">04</text>
+</svg>
+</section>
+<section class="slide s5" id="s5" aria-label="次の段階に進めるかは、工程ごとに実機で確かめる">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="次の段階に進めるかは、工程ごとに実機で確かめる">
+<title>次の段階に進めるかは、工程ごとに実機で確かめる</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">次の段階に進めるかは、工程ごとに実機で確かめる</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">各段階は運用の到達点を表す。標準機能で条件を満たす工程は、途中の段階を省ける</text>
+<text x="88" y="254" fill="#425971" font-size="24" font-weight="700" text-anchor="start">段階案</text>
+<text x="404" y="254" fill="#425971" font-size="24" font-weight="700" text-anchor="start">人とシステムの分担</text>
+<text x="915" y="254" fill="#425971" font-size="24" font-weight="700" text-anchor="start">その段階で確認する結果</text>
+<rect x="88" y="275" width="1424" height="1.6" fill="#b9ccda"/>
+<circle cx="116" cy="321" r="26" fill="#647a92"/><text x="116" y="331" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">0</text>
+<text x="167" y="332" fill="#102e54" font-size="30" font-weight="700" text-anchor="start">単体検証</text>
+<text x="404" y="330" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">設備担当が実機で処理する</text>
+<text x="915" y="330" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">停止時も基板の所在と処理結果を説明できる</text>
+<rect x="88" y="367" width="1424" height="1.6" fill="#b9ccda"/>
+<circle cx="116" cy="413" r="26" fill="#102e54"/><text x="116" y="423" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">1</text>
+<text x="167" y="424" fill="#102e54" font-size="30" font-weight="700" text-anchor="start">手動生産</text>
+<text x="404" y="422" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">人が行き先を選び、開始と完了を確認</text>
+<text x="915" y="422" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">繁忙時も照合が間に合い、履歴が途切れない</text>
+<rect x="88" y="459" width="1424" height="1.6" fill="#b9ccda"/>
+<circle cx="116" cy="505" r="26" fill="#007663"/><text x="116" y="515" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">2</text>
+<text x="167" y="516" fill="#102e54" font-size="30" font-weight="700" text-anchor="start">半自動生産</text>
+<text x="404" y="514" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">人が承認し、システムが照合・記録</text>
+<text x="915" y="514" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">誤投入を防ぎ、停止後も復旧できる</text>
+<rect x="88" y="551" width="1424" height="1.6" fill="#b9ccda"/>
+<circle cx="116" cy="597" r="26" fill="#007663"/><text x="116" y="607" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">3</text>
+<text x="167" y="608" fill="#102e54" font-size="30" font-weight="700" text-anchor="start">自動実行</text>
+<text x="404" y="606" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">通常は自動で開始し、人が例外に対応</text>
+<text x="915" y="606" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">計画変更や再開を経ても現物と履歴が一致する</text>
+<rect x="88" y="643" width="1424" height="1.6" fill="#b9ccda"/>
+<circle cx="116" cy="689" r="26" fill="#164996"/><text x="116" y="699" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle">4</text>
+<text x="167" y="700" fill="#102e54" font-size="30" font-weight="700" text-anchor="start">全体最適化</text>
+<text x="404" y="698" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">計画側が実績に応じて順序を更新</text>
+<text x="915" y="698" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">仕掛量や待ち時間への効果と、戻し方を確認できる</text>
+<rect x="88" y="735" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="800" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">初期の目安は単体装置で段階1～2、複合装置で段階2。自動化の対象工程は段階3まで実証する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">05</text>
+</svg>
+</section>
+<section class="slide s6" id="s6" aria-label="基本設計の前に、管理単位と例外時の動きを決める">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="基本設計の前に、管理単位と例外時の動きを決める">
+<title>基本設計の前に、管理単位と例外時の動きを決める</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">基本設計の前に、管理単位と例外時の動きを決める</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">工場側が示す案を基に、見積や個別実装に必要な情報と提出期限をベンダーに確認する</text>
+<rect x="88" y="230" width="262.2" height="69" fill="#102e54"/>
+<text x="105" y="273.86" fill="#ffffff" font-size="26" font-weight="700" text-anchor="start">領域</text>
+<rect x="350" y="230" width="714.2" height="69" fill="#102e54"/>
+<text x="367" y="273.86" fill="#ffffff" font-size="26" font-weight="700" text-anchor="start">基本設計までに工場側が決める案</text>
+<rect x="1064" y="230" width="448.2" height="69" fill="#102e54"/>
+<text x="1081" y="273.86" fill="#ffffff" font-size="26" font-weight="700" text-anchor="start">後から決められるか確認</text>
+<text x="105" y="343.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">工場運用</text>
+<rect x="350" y="299" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="343.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">初期の対象工程、最終の自動化範囲、承認者</text>
+<text x="1081" y="343.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">対象の拡大順、切替日</text>
+<rect x="88" y="368.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="414.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">生産指示</text>
+<rect x="350" y="370" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="414.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">指図元、投入順、ロットと基板の関係、混載可否</text>
+<text x="1081" y="414.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">優先度の値、採番の詳細</text>
+<rect x="88" y="439.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="485.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">工程と品質</text>
+<rect x="350" y="441" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="485.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">工程順、リワーク、スキップ、抜取、保留と解除</text>
+<text x="1081" y="485.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">品種別データ、抜取枚数</text>
+<rect x="88" y="510.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="556.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">周辺システム</text>
+<rect x="350" y="512" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="556.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">計画、搬送、品質との分担、共通ID、版の管理元</text>
+<text x="1081" y="556.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">連携ファイルの書式、登録値</text>
+<rect x="88" y="581.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="627.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">装置と通信</text>
+<rect x="350" y="583" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="627.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">開始権限、照合条件、代表機の通信、復旧方法</text>
+<text x="1081" y="627.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">号機別のID値、接続設定</text>
+<rect x="88" y="652.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="105" y="698.86" fill="#102e54" font-size="26" font-weight="700" text-anchor="start">性能と受入</text>
+<rect x="350" y="654" width="714" height="71" fill="#ebf4fa"/>
+<text x="367" y="698.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">履歴の保存先、最大負荷、許容停止時間、合否条件</text>
+<text x="1081" y="698.86" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">試験データ、個別の試験手順</text>
+<rect x="88" y="723.4" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">未決事項ごとに、仮定で進められる作業、回答を待つ作業、前提が変わったときの影響を分ける。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">06</text>
+</svg>
+</section>
+<section class="slide s7" id="s7" aria-label="抜取測定中、残りの22枚を先に進めるか">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="抜取測定中、残りの22枚を先に進めるか">
+<title>抜取測定中、残りの22枚を先に進めるか</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">抜取測定中、残りの22枚を先に進めるか</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">25枚から3枚を測定する例。同じ装置を使っても、残りの基板の扱いでMESの設計が変わる</text>
+<g transform="translate(88 251)"><defs><marker id="si" markerWidth="9" markerHeight="9" refX="8.6" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#456581"/></marker></defs>
+    <g id="sample-grid" aria-hidden="true"><rect x="13" y="58" rx="3" width="46" height="40" fill="#c0671b"/><rect x="72" y="58" rx="3" width="46" height="40" fill="#c0671b"/><rect x="131" y="58" rx="3" width="46" height="40" fill="#c0671b"/><rect x="190" y="58" rx="3" width="46" height="40" fill="#1f528a"/><rect x="249" y="58" rx="3" width="46" height="40" fill="#1f528a"/><rect x="13" y="111" rx="3" width="46" height="40" fill="#1f528a"/><rect x="72" y="111" rx="3" width="46" height="40" fill="#1f528a"/><rect x="131" y="111" rx="3" width="46" height="40" fill="#1f528a"/><rect x="190" y="111" rx="3" width="46" height="40" fill="#1f528a"/><rect x="249" y="111" rx="3" width="46" height="40" fill="#1f528a"/><rect x="13" y="164" rx="3" width="46" height="40" fill="#1f528a"/><rect x="72" y="164" rx="3" width="46" height="40" fill="#1f528a"/><rect x="131" y="164" rx="3" width="46" height="40" fill="#1f528a"/><rect x="190" y="164" rx="3" width="46" height="40" fill="#1f528a"/><rect x="249" y="164" rx="3" width="46" height="40" fill="#1f528a"/><rect x="13" y="217" rx="3" width="46" height="40" fill="#1f528a"/><rect x="72" y="217" rx="3" width="46" height="40" fill="#1f528a"/><rect x="131" y="217" rx="3" width="46" height="40" fill="#1f528a"/><rect x="190" y="217" rx="3" width="46" height="40" fill="#1f528a"/><rect x="249" y="217" rx="3" width="46" height="40" fill="#1f528a"/><rect x="13" y="270" rx="3" width="46" height="40" fill="#1f528a"/><rect x="72" y="270" rx="3" width="46" height="40" fill="#1f528a"/><rect x="131" y="270" rx="3" width="46" height="40" fill="#1f528a"/><rect x="190" y="270" rx="3" width="46" height="40" fill="#1f528a"/><rect x="249" y="270" rx="3" width="46" height="40" fill="#1f528a"/></g>
+    <g><text x="14" y="355" class="gold bold" font-size="27" fill="#aa540e" font-weight="700">測定 3枚</text><text x="176" y="355" class="navy bold" font-size="27" fill="#102e54" font-weight="700">残り 22枚</text></g>
+    <path d="M334 201H429V96H524M429 201V322H524" stroke="#456581" stroke-width="4.5" fill="none" marker-end="url(#si)" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M470 96H524" stroke="#456581" stroke-width="4.5" marker-end="url(#si)" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="429" cy="201" r="8.5" fill="#456581"/>
+    <text x="565" y="56" class="head" font-size="35" fill="#102e54" font-weight="700">全数を判定待ちにする</text>
+    <text x="565" y="115" font-size="27" fill="#17324d" font-weight="400">ロット全体の次工程を保留し、合格後に解除する。</text>
+    <text x="565" y="161" class="green bold" font-size="27" fill="#007663" font-weight="700">製造は待機場所、生産管理は滞留時間を確認する。</text>
+    <path d="M565 216H1420" stroke="#bdcdd8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="565" y="282" class="head" font-size="35" fill="#102e54" font-weight="700">残り22枚の先行を認める</text>
+    <text x="565" y="341" font-size="27" fill="#17324d" font-weight="400">基板ごとに進み具合を追い、不合格時に影響範囲を特定する。</text>
+    <text x="565" y="387" class="green bold" font-size="27" fill="#007663" font-weight="700">品質部門は先行の上限と、不合格時に止める範囲を決める。</text>
+  </g>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">同じロットの基板が別々の工程に進んでも追跡できるか、ベンダーに確認する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">07</text>
+</svg>
+</section>
+<section class="slide s8" id="s8" aria-label="装置停止後、別の装置へ再指示できる基板はどれか">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="装置停止後、別の装置へ再指示できる基板はどれか">
+<title>装置停止後、別の装置へ再指示できる基板はどれか</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">装置停止後、別の装置へ再指示できる基板はどれか</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">装置Aの停止後に5枚を回収した例。完了通知が届かない基板は、未処理と決めつけずに照合する</text>
+<g transform="translate(88 232)"><text x="0" y="30" class="small bold" font-size="24" fill="#425971" font-weight="700">回収した基板ID</text>
+    <text x="399" y="30" class="small bold" font-size="24" fill="#425971" font-weight="700">装置の記録と照合</text>
+    <text x="746" y="30" class="small bold" font-size="24" fill="#425971" font-weight="700">次の処置</text>
+    <path d="M0 54H1424M0 181H1424M0 309H1424M0 437H1424" stroke="#b8cad7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <g><rect x="5" y="78" rx="4" width="84" height="80" fill="#e9f0f7"/><text x="47" y="129" text-anchor="middle" class="bold" font-size="33" fill="#112f58" font-weight="700">01</text><rect x="111" y="78" rx="4" width="84" height="80" fill="#e9f0f7"/><text x="153" y="129" text-anchor="middle" class="bold" font-size="33" fill="#112f58" font-weight="700">02</text><rect x="5" y="206" rx="4" width="84" height="80" fill="#f9e4c9"/><text x="47" y="257" text-anchor="middle" class="bold" font-size="33" fill="#974305" font-weight="700">03</text><rect x="5" y="334" rx="4" width="84" height="80" fill="#daf3eb"/><text x="47" y="385" text-anchor="middle" class="bold" font-size="33" fill="#006b54" font-weight="700">04</text><rect x="111" y="334" rx="4" width="84" height="80" fill="#daf3eb"/><text x="153" y="385" text-anchor="middle" class="bold" font-size="33" fill="#006b54" font-weight="700">05</text></g>
+    <g stroke="#466784" stroke-width="3.3" fill="none"><path d="M254 118H350L336 105M350 118L336 131"/><path d="M254 246H350L336 233M350 246L336 259"/><path d="M254 374H350L336 361M350 374L336 387"/></g>
+    <text x="399" y="131" class="head navy" font-size="35" fill="#102e54" font-weight="700">処理済み</text>
+    <text x="399" y="259" class="head gold" font-size="35" fill="#aa540e" font-weight="700">結果不明</text>
+    <text x="399" y="387" class="head green" font-size="35" fill="#007663" font-weight="700">未処理を確認</text>
+    <text x="746" y="129" font-size="27" fill="#17324d" font-weight="400">完了実績を残し、同じ指示での再投入を防ぐ。</text>
+    <text x="746" y="235" class="gold bold" font-size="27" fill="#aa540e" font-weight="700">保留し、現物と装置の記録を確認する。</text>
+    <text x="746" y="277" font-size="27" fill="#17324d" font-weight="400">工程の責任者が処置を承認し、履歴に残す。</text>
+    <text x="746" y="363" class="green bold" font-size="27" fill="#007663" font-weight="700">元の指示が再実行されないことを確認する。</text>
+    <text x="746" y="405" font-size="27" fill="#17324d" font-weight="400">装置Bが適合し、再開の許可が出たら指示する。</text>
+  </g>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">通信仕様では、指示の受付、実際の開始、基板別の完了、停止後の照会に使う情報を区別する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">08</text>
+</svg>
+</section>
+<section class="slide s9" id="s9" aria-label="2027年6月着手なら、開発完了と装置搬入が重なる">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="2027年6月着手なら、開発完了と装置搬入が重なる">
+<title>2027年6月着手なら、開発完了と装置搬入が重なる</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">2027年6月着手なら、開発完了と装置搬入が重なる</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">2027年6月に基本設計を始めた場合の見通し。開発完了、実機での受入、初期稼働を分けて協議する</text>
+<g transform="translate(88 215)"><text x="0" y="44" class="head" font-size="35" fill="#102e54" font-weight="700">2027年6月</text>
+    <text x="1050" y="44" class="head" text-anchor="middle" font-size="35" fill="#102e54" font-weight="700">2028年6月</text>
+    <text x="1424" y="44" class="head" text-anchor="end" font-size="35" fill="#102e54" font-weight="700">2028年10月</text>
+    <text x="0" y="93" class="small" font-size="24" fill="#425971" font-weight="400">MES発注、基本設計開始（仮）</text>
+    <text x="1050" y="93" text-anchor="middle" class="small" font-size="24" fill="#425971" font-weight="400">装置搬入開始</text>
+    <text x="1424" y="93" text-anchor="end" class="small" font-size="24" fill="#425971" font-weight="400">初期稼働</text>
+    <rect x="0" y="130" width="1050" height="84" fill="#143e7c"/>
+    <rect x="1050" y="130" width="350" height="84" fill="#f8e1ca"/>
+    <path d="M1050 109V235M1400 113V235" stroke="#92603e" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="525" y="184" text-anchor="middle" class="head white" font-size="35" fill="#ffffff" font-weight="700">設計、実装、模擬試験などの12か月</text>
+    <text x="1225" y="184" text-anchor="middle" class="head gold" font-size="35" fill="#aa540e" font-weight="700">暦上 約4か月</text>
+  </g>
+<text x="88" y="526" fill="#102e54" font-size="32" font-weight="700" text-anchor="start">発注前に装置仕様の未決分を整理する</text>
+<text x="88" y="590" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">装置仕様の確定を2027年7月とすると、MES発注が</text>
+<text x="88" y="636" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">先になる。代表機で決められる範囲と、個別仕様の</text>
+<text x="88" y="682" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">変更に伴う追加費用を確認する。</text>
+<text x="828" y="526" fill="#102e54" font-size="32" font-weight="700" text-anchor="start">実機試験に使える日を装置別に確認する</text>
+<text x="828" y="590" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">搬入後には据付と調整もある。模擬試験で確認する</text>
+<text x="828" y="636" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">項目と、基板IDの読取りや停止復旧のように実機で</text>
+<text x="828" y="682" fill="#17324d" font-size="27" font-weight="400" text-anchor="start">確認する項目を分ける。</text>
+<text x="88" y="790" fill="#102e54" font-size="29" font-weight="700" text-anchor="start">ベンダーと、12か月に含む試験、現地で残る試験の費用と担当、検収の条件を合意する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">09</text>
+</svg>
+</section>
+<section class="slide s10" id="s10" aria-label="工場責任者に、協議の開始と担当者の指名をお願いしたい">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif" role="img" aria-label="工場責任者に、協議の開始と担当者の指名をお願いしたい">
+<title>工場責任者に、協議の開始と担当者の指名をお願いしたい</title>
+<rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+<text x="86" y="113" fill="#102e54" font-size="52" font-weight="700" text-anchor="start">工場責任者に、協議の開始と担当者の指名をお願いしたい</text>
+<text x="88" y="175" fill="#425971" font-size="29" font-weight="400" text-anchor="start">一部自動化を軸に3案を比較し、初回協議では抜取測定と装置停止の2例で着手条件を確認する</text>
+<rect x="88" y="242" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="323" fill="#007663" font-size="42" font-weight="700" text-anchor="start">01</text>
+<text x="180" y="319" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">各部門の窓口を決める</text>
+<text x="665" y="296" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">製造と生産管理は運用と負荷、品質は先行と保留解除の条件、</text>
+<text x="665" y="340" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">設備とITは装置や連携の制約を持ち寄る。</text>
+<rect x="88" y="375" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="456" fill="#007663" font-size="42" font-weight="700" text-anchor="start">02</text>
+<text x="180" y="452" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">部門をまたぐ判断者を決める</text>
+<text x="665" y="429" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">全体の進行責任者が期限を管理する。意見が分かれたときに</text>
+<text x="665" y="473" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">範囲や優先順位を決める人も指名する。</text>
+<rect x="88" y="508" width="1424" height="1.6" fill="#b9ccda"/>
+<text x="88" y="589" fill="#007663" font-size="42" font-weight="700" text-anchor="start">03</text>
+<text x="180" y="585" fill="#102e54" font-size="31" font-weight="700" text-anchor="start">ベンダーと提出条件を合わせる</text>
+<text x="665" y="562" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">MES担当が代表例を示し、必要な資料の見本、回答期限、</text>
+<text x="665" y="606" fill="#17324d" font-size="26" font-weight="400" text-anchor="start">追加開発や再試験が発生する条件を確認する。</text>
+<rect x="88" y="672" width="1424" height="128" fill="#102e54"/>
+<text x="118" y="720" fill="#85ebd4" font-size="28" font-weight="700" text-anchor="start">次回の判断</text>
+<text x="313" y="720" fill="#ffffff" font-size="28" font-weight="400" text-anchor="start">役割別の必要時間と確保できる時間を比べ、初期の対象範囲と体制を決める。</text>
+<text x="313" y="765" fill="#ffffff" font-size="28" font-weight="400" text-anchor="start">作業ごとに「着手可」「条件付きで着手」「判断まで保留」を合意する。</text>
+<text x="88" y="864" fill="#5b7186" font-size="18" font-weight="400" text-anchor="start">量産ラインのMES導入　　社内協議案</text>
+<text x="1512" y="864" fill="#102e54" font-size="21" font-weight="700" text-anchor="end">10</text>
+</svg>
+</section>
+
+</div>
+</main>
+<div id="article" aria-label="解説付きの本文" tabindex="0"><article class="prose">
+<section id="chapter1">
+<h2>01　今回の提案</h2>
+<p style="color:#4a617c;font-size:0.9em">社内協議案　2026年12月16日　v0.2</p>
+<p>量産ラインの立ち上げでは、どの基板を、どの装置で、どの条件で処理したかを追えるようにしたい。さらに、条件が整った工程から、作業者が毎回指示しなくても製造を進められるようにする。この二つを、製造実行システム（MES）の設計で両立させる。</p>
+<p>初期稼働では、人が投入順と搬送先を決める案を軸に検討する。基板の識別、処理の可否を確かめる手順、実績の記録には、将来の自動実行でも使う仕組みを初期から採用する。複合装置では、装置内の動きをどこまで自動化するかを装置仕様の確定前に決める。</p>
+<p><strong>今回、工場責任者にお願いしたいのは、この案を他の二案と比べるための協議を始めること、各部門の検討担当と部門間の判断を引き受ける人を指名することの二つである。</strong> ベンダーと必要工数や期限を確認したうえで、採用案と体制を改めて決裁する。</p>
+<p>以下は協議のたたき台である。時期は現時点の計画に基づく仮置きで、例示する枚数や運用、役割は今後決める。ベンダーによる実装可否の回答や、工場側の承認はまだ織り込んでいない。</p>
+</section>
+<section id="chapter2">
+<h2>02　投入順は人が決め、照合と記録は初期から共通にする</h2>
+<p>当初の段階導入案では、スケジューラを使わず、人が製造指図を手入力するかExcelから取り込む。作業者が投入対象と搬送先を選び、装置のタッチパネルから処理を始める。処理後も人が次の搬送先を指定し、到着を確認する。これを出発点に、判断、指示、実際の動作、結果の記録を分けて考える。</p>
+<p>例えば、作業者が搬送先を選んでも、搬送そのものは搬送設備に任せられる。装置の開始ボタンを人が押しても、装置内でどの基板を先に処理するかは制御装置が決められる。逆に、処理を自動で始めても、品質異常後の再開には人の承認を残せる。工程ごとにこの分担を定める。</p>
+<p><strong>共通にするのは、指図を受け付けてから実績を確定するまでの判断と履歴である。</strong> 初期に人が登録した指示も、将来スケジューラが作った指示も、同じ規則で対象・工程・保留状態・レシピを確認する。Excelを使う場合は、指図IDと版を持たせ、同じ指図の二重取込や古い指図での処理を防ぐ。取込後の実行状態はMESで一元管理する案とする。</p>
+<p>初期稼働で確認したい結果は二つある。基板IDから指図、処理工程、使用装置、条件、判定までたどれること。もう一つは、装置の異常時刻やレシピの版から、影響を受けた基板を漏れなく特定できることだ。手動で補正した場合も、変更前後の値、理由、操作者、時刻を残す。</p>
+</section>
+<section id="chapter3">
+<h2>03　手動中心、一部自動化、一括自動化の比較</h2>
+<p>初期の開発量と、目標とする自動実行までの累計負担を分けて比べる。手動機能が既に製品に備わっていれば、それを活用して立ち上げを早められる可能性がある。一方、暫定の操作画面や実績入力を個別開発すると、後で撤去やデータ移行、再試験が発生し得る。</p>
+<div class="scroller"><table><thead><tr><th scope="col">案</th><th scope="col">初期の運用</th><th scope="col">成立しやすい条件</th><th scope="col">採用前の確認</th></tr></thead><tbody>
+<tr><td data-label="案">A　手動中心</td><td data-label="初期の運用">人が投入順、搬送先、装置の開始、搬送完了を管理する</td><td data-label="成立しやすい条件">既存画面を流用でき、少量で人の照合が間に合う</td><td data-label="採用前の確認">転記ミス、操作の集中、仮設機能の撤去、将来改造の範囲</td></tr>
+<tr><td data-label="案">B　一部自動化</td><td data-label="初期の運用">人が順序と行き先を選ぶ。照合・記録を共通化し、複合装置内は自動制御を優先する</td><td data-label="成立しやすい条件">装置別の運用が混在しても一貫して追跡できる</td><td data-label="採用前の確認">手動と自動の切替権限、両方の試験費、初期に必要な装置改修</td></tr>
+<tr><td data-label="案">C　一括自動化</td><td data-label="初期の運用">初期から計画、搬送、処理開始、実績返却を連携する</td><td data-label="成立しやすい条件">関連システムの準備がそろい、実機での一貫試験に時間を取れる</td><td data-label="採用前の確認">どこか一つの遅れが全体に及ぶ範囲と、障害時の代替運用</td></tr>
+</tbody></table></div>
+<p>現時点ではBを比較の中心に置く。Aで標準機能をそのまま使え、繁忙時も処理が滞らず、将来改造が小さければ、その工程はAを選び得る。Cが標準構成で提供され、B向けの切替開発の方が重ければ、対象範囲のCを優先する。どの案にも同じ追跡・誤処理防止の合格条件を課す。</p>
+<p>比較の際は、初期の開発・試験費に加え、実運用の人員、追加開発、再試験、切替停止を別々に提示してもらう。予算と日程の評価では、初期稼働日と最終的な自動実行への到達日を分ける。生産量や体制の根拠がそろうまでは短縮効果を数値で断定しない。</p>
+</section>
+<section id="chapter4">
+<h2>04　複合装置では、手動開始でも基板の所在を管理する</h2>
+<p>想定例は、一つの搬送部（EFEM）から同型の処理機A・B・Cへ基板を振り分ける構成である。作業者がタッチパネルから開始を指示した後も、カセットのどのスロットからどの基板を取り出したか、どの処理機を通ったか、どこへ戻したかを追う必要がある。</p>
+<p>統合コントローラに基板の振り分けと搬送順の調整を任せるなら、手動開始の段階から装置内の位置・処理状態を管理する機能が必要になる。これを人が個別に指示する案では、入力画面、誤操作の防止、操作後の照合も見積対象になる。単体装置に同じ負担が生じるとは限らない。</p>
+<p>装置内を自動制御できても、上位からの指示で自動実行するには、指示の受付・拒否、操作権限の切替、通信断後の照合などが加わる。装置メーカーには、既存機能、手動時だけ必要な機能、手動と自動の双方で使う機能、遠隔実行時に追加する機能を分けて提示してもらう。</p>
+<p>装置の発注仕様には、後付けの費用や納期への影響が大きい候補を先に載せる。具体例は、基板IDの読取位置、スロットと基板の対応、反転を伴う場合の表裏、処理機別の完了記録、停止時の所在照会である。採否は必要な追跡精度とメーカーの実現方法を照らして決める。</p>
+</section>
+<section id="chapter5">
+<h2>05　工程ごとに、次の段階へ進める条件を置く</h2>
+<p>以下はプロジェクト内で使う段階案である。段階は工程ごとの到達状態を表す。全装置で一律に五回の開発を行う想定は置かない。標準機能で条件を満たす場合は、途中の段階を運用せずに進めてよい。</p>
+<div class="scroller"><table><thead><tr><th scope="col">段階</th><th scope="col">人とシステムの分担</th><th scope="col">次へ進む前に確かめる結果</th></tr></thead><tbody>
+<tr><td data-label="段階">0　単体検証</td><td data-label="人とシステムの分担">設備担当が実機で処理し、通信記録と現物を比べる</td><td data-label="次へ進む前に確かめる結果">正常時と停止時の基板、所在、結果を説明できる</td></tr>
+<tr><td data-label="段階">1　手動生産</td><td data-label="人とシステムの分担">人が順序と行き先を選び、開始・完了を確認する</td><td data-label="次へ進む前に確かめる結果">追跡が途切れず、繁忙時にも人の照合が間に合う</td></tr>
+<tr><td data-label="段階">2　半自動生産</td><td data-label="人とシステムの分担">人が指示を承認し、システムが照合して実績を取り込む</td><td data-label="次へ進む前に確かめる結果">対象違い、保留中、通信断で誤って進まず、復旧できる</td></tr>
+<tr><td data-label="段階">3　自動実行</td><td data-label="人とシステムの分担">条件が整うと搬送と処理を開始し、人は例外に対応する</td><td data-label="次へ進む前に確かめる結果">計画変更、途中停止、再開を含む一連の運転で履歴が一致する</td></tr>
+<tr><td data-label="段階">4　全体最適化</td><td data-label="人とシステムの分担">計画側が順序・配分を更新し、現場実績を再計画に使う</td><td data-label="次へ進む前に確かめる結果">仕掛量、待ち時間、納期への効果と悪化時の戻し方を確認する</td></tr>
+</tbody></table></div>
+<p>初期稼働の候補は、単体装置で段階1または2、複合装置で段階2を基本とし、自動化ラインとして指定した範囲では段階3までを実証する案である。どの工程を初期の自動化対象とするかを工場責任者が承認する。必要な生産量を満たせない段階を、初期稼働の合格として扱わない。</p>
+<p>切替時は新規指示を一旦止め、実行中の指示、基板位置、処理結果を照合してから操作権限を切り替える。照合に失敗した対象は保留し、承認した復旧手順で戻す。自動指示と手動指示が同じ基板に重ならないことも試験する。</p>
+</section>
+<section id="chapter6">
+<h2>06　開発着手までに工場側が決めること</h2>
+<p>要件定義には、代表的な業務の流れと未決事項を持ち込む。見積、基本設計、装置別の実装では必要な情報の細かさが異なる。次の表は基本設計を始めるための仮説である。後から変更できる範囲は、製品の標準機能と契約範囲をベンダーに確認して決める。</p>
+<div class="scroller"><table><thead><tr><th scope="col">領域と確認票番号</th><th scope="col">基本設計までに合意したい内容</th><th scope="col">後から決められるか確認する内容</th></tr></thead><tbody>
+<tr><td data-label="領域と確認票番号">工場運用　R01、R02</td><td data-label="基本設計までに合意したい内容">初期稼働の対象工程、最終の自動化範囲、人の承認を残す場面、受入条件</td><td data-label="後から決められるか確認する内容">対象の拡大順、運転モードの切替日</td></tr>
+<tr><td data-label="領域と確認票番号">生産指示と管理単位　R03、R04</td><td data-label="基本設計までに合意したい内容">指図の発行元、投入順、取消・実績返却、ロット・基板・カセットの関係、分割・混載</td><td data-label="後から決められるか確認する内容">優先度の設定値、採番の詳細</td></tr>
+<tr><td data-label="領域と確認票番号">工程と品質　R05～R08</td><td data-label="基本設計までに合意したい内容">標準工程順、リワーク、スキップ、抜取、再検査、保留範囲、判定者と解除権限</td><td data-label="後から決められるか確認する内容">品種別の全工程データ、抜取枚数、閾値</td></tr>
+<tr><td data-label="領域と確認票番号">周辺連携とマスタ　R09、R13</td><td data-label="基本設計までに合意したい内容">生産計画・搬送・品質とMESの分担、共通ID、版の管理元、変更時の仕掛品の扱い</td><td data-label="後から決められるか確認する内容">個別ファイルの書式、マスタ登録値</td></tr>
+<tr><td data-label="領域と確認票番号">装置と復旧　R10～R12</td><td data-label="基本設計までに合意したい内容">装置類型、開始権限、照合条件、代表通信、状態不明時の復旧と再指示</td><td data-label="後から決められるか確認する内容">号機ごとのID値、接続設定、個別差分の締切</td></tr>
+<tr><td data-label="領域と確認票番号">追跡、性能、受入　R14～R16</td><td data-label="基本設計までに合意したい内容">必要な履歴と保存先、最大負荷、許容停止・データ損失、権限、試験環境、合否判定</td><td data-label="後から決められるか確認する内容">試験データ、詳細手順、個別帳票の配置</td></tr>
+</tbody></table></div>
+<p>例えば、製造指図はロット単位、搬送はカセット単位、進捗と追跡は基板単位とする場合がある。詰め替えや部分処理を許すときは、どの時点で対応関係が変わったかを残す。生産管理側には指図の変更が実行中の基板に及ぶ範囲を、品質側には判定の対象と結果が届くまでの進行可否を決めてもらう。</p>
+<p>装置通信仕様は、まず動作ごとに送信元・宛先、使うメッセージやコマンド、応答、完了を示すイベント、必要データ、異常時の扱いを対応付ける。適用するSEMI規格と版、Stream/Function、実際のイベントIDやデータ型は、メーカーの実装と突き合わせる。代表機の例で進められる設計と、全号機の仕様が必要な作業を分け、それぞれに期限を置く。</p>
+</section>
+<section id="chapter7">
+<h2>07　抜取測定中、残りの基板を先に進めるか</h2>
+<p>同じロットの25枚から3枚を抜き取り、残り22枚の扱いを考える。枚数は説明用の仮例である。ここで判断したいのは、測定結果が出る前に、残りの基板がどこまで進んでよいかである。</p>
+<p><strong>全数を待機させる案。</strong> 抜取対象の測定だけを許可し、ロット全体の次工程を保留する。合格時に、測定対象の戻し先と合流条件を確認して解除する。不合格や結果未着の場合は保留を継続する。製造は待機場所を、生産管理は測定待ちが生産量に及ぼす影響を確認する。</p>
+<p><strong>残り22枚の先行を認める案。</strong> 品質部門が先行できる工程の上限を定める。MESは、先行した基板が分割や詰め替えを経ても元の判定対象に結び付くようにする。後から不合格が届いたときは、既に加工したものも含めて対象を特定し、状態に応じて次の処理を止める。処理中の扱いと処置判断は工場側で決める。</p>
+<p>初回協議では両案をベンダーに見せ、進捗管理の単位や追加開発が変わる箇所を聞く。先行が不要でも待機可能量が足りなければ、設備や検査能力も含めて見直す。抜取枚数の設定を変える試験と、残品を先行させる試験を分ける。</p>
+</section>
+<section id="chapter8">
+<h2>08　装置停止後に、別装置へ再指示できる基板を特定する</h2>
+<p>同型機Aが止まり、対象基板を回収してBへ移す場合を考える。開始要求を装置が受け付けた記録だけでは、基板の処理が完了したかは分からない。基板ID、回収先、元の処理指示、実処理の記録を照合する。次の5枚は説明用の仮例である。</p>
+<div class="scroller"><table><thead><tr><th scope="col">照合結果</th><th scope="col">基板例</th><th scope="col">MESと現場の扱い</th></tr></thead><tbody>
+<tr><td data-label="照合結果">処理済み</td><td data-label="基板例">01、02</td><td data-label="MESと現場の扱い">完了実績を保持し、同じ指示での再投入を防ぐ</td></tr>
+<tr><td data-label="照合結果">結果不明</td><td data-label="基板例">03</td><td data-label="MESと現場の扱い">完了通知の欠落や中断を疑い、保留する。担当者が現物と装置記録を確認し、承認後に処置を記録する</td></tr>
+<tr><td data-label="照合結果">未処理を確認</td><td data-label="基板例">04、05</td><td data-label="MESと現場の扱い">元の指示が再実行されないことを確認し、装置Bの適合と再開許可を条件に再指示する</td></tr>
+</tbody></table></div>
+<p>加工途中の基板や再検査が必要な基板は、工程ごとの処置基準に従う。再処理が必要な場合は新しい処理履歴を元の履歴に紐付ける。通知がないことだけを根拠に未処理と判定しない。</p>
+<p>ベンダーとメーカーには、処理開始要求の受付、実際の開始、基板別完了、停止後の照会がそれぞれ何で分かるかを、通信順序図と実データ例で示してもらう。受入では、遅れて完了通知が届く場合と同じ通知が再送される場合も再現し、二重計上と二重指示が起きないことを確認する。</p>
+</section>
+<section id="chapter9">
+<h2>09　開発12か月と実機試験の境界を合わせる</h2>
+<p>基本設計を始める月をM0、12か月後をM12と置く。発注日とM0は個別に確認する。仮に2027年6月に基本設計を開始すると、M12は2028年6月で、建屋完成・装置搬入開始の想定月と重なる。搬入直後に全装置を接続できる保証はない。実機試験を含む検収日と、開発上の完了日を分けて協議する必要がある。</p>
+<div class="scroller"><table><thead><tr><th scope="col">計画上の目安</th><th scope="col">その時点で確認する事項</th></tr></thead><tbody>
+<tr><td data-label="計画上の目安">2027年1～2月　要件定義</td><td data-label="その時点で確認する事項">代表工程と例外の検討。ベンダーが必要とする資料の見本、粒度、提出期限を確認</td></tr>
+<tr><td data-label="計画上の目安">2027年4月頃　MES仕様の整理</td><td data-label="その時点で確認する事項">初期範囲と見積前提を明示。個別装置の未確定事項と、変更時の追加費・再試験条件を記録</td></tr>
+<tr><td data-label="計画上の目安">2027年5～7月　装置仕様とMES発注</td><td data-label="その時点で確認する事項">5月の装置仕様提示、6月のMES発注、7月の装置仕様確定を仮置き。発注時点で残る差分の責任者を決める</td></tr>
+<tr><td data-label="計画上の目安">2028年6月頃　装置搬入開始</td><td data-label="その時点で確認する事項">模擬環境で確認した項目を実機で照合。接続できる装置から、基板ID、処理記録、停止復旧を実証</td></tr>
+<tr><td data-label="計画上の目安">2028年10月頃　自動化ライン初期稼働</td><td data-label="その時点で確認する事項">指定範囲で自動実行と例外復旧を確認。実機未確認の範囲は受入責任者と扱いを決める</td></tr>
+</tbody></table></div>
+<p>最初の注意点は、装置仕様が固まる前にMESの発注判断が来る可能性である。後付け困難な能力は先にメーカーに確認し、残る個別差分を見積の前提に載せる。もう一つは、搬入から初期稼働までの暦上の約4か月に据付や調整も含むことだ。試験に使える日数を装置別に確認する。</p>
+<p>模擬環境では指図の取消、状態遷移、通信断、通知の重複などを先行検証する。実機では物理的な所在、読取り、装置の実応答、異常回収、処理能力を確認する。両者の試験責任と費用、未合格時の再試験、検収との関係まで合意する。</p>
+</section>
+<section id="chapter10">
+<h2>10　ベンダーの回答を、社内の判断と人員計画につなげる</h2>
+<p>初回は60分を目安に、12か月の範囲を10分、抜取測定と装置停止を各15分、3案の実装差を10分、回答者と期限を10分で確認する。見積や設計の着手を左右する項目を優先する。各論点について、必要な提出物の見本、対象となる装置の単位、最終回答日、暫定条件で進められる範囲、条件が変わった場合の影響を記録する。</p>
+<div class="scroller"><table><thead><tr><th scope="col">担当候補</th><th scope="col">用意するもの、または決めること</th></tr></thead><tbody>
+<tr><td data-label="担当候補">工場責任者、全体の進行責任者</td><td data-label="用意するもの、または決めること">初期稼働の優先範囲、部門間の裁定者、各領域の回答期限と確保時間。全体の進行責任者が未定なら、その指名を最初に行う</td></tr>
+<tr><td data-label="担当候補">生産管理、製造</td><td data-label="用意するもの、または決めること">投入順と搬送先の決定方法、手動で処理できる業務量、待機場所、現場の復旧手順</td></tr>
+<tr><td data-label="担当候補">品質、プロセス技術</td><td data-label="用意するもの、または決めること">抜取・再検査・リワーク・スキップの適用条件、保留と解除の権限</td></tr>
+<tr><td data-label="担当候補">設備、装置通信、メーカー</td><td data-label="用意するもの、または決めること">代表機の通信例、個別差分、後付け困難な機能、実機提供可能日</td></tr>
+<tr><td data-label="担当候補">周辺システム、IT</td><td data-label="用意するもの、または決めること">情報の管理元、連携のタイミング、性能・障害復旧の条件、試験環境</td></tr>
+<tr><td data-label="担当候補">MES担当、MESベンダー</td><td data-label="用意するもの、または決めること">MES担当は選択肢が設計に及ぼす影響と受入条件を整理。ベンダーは標準機能、設定、追加開発を分けて回答</td></tr>
+</tbody></table></div>
+<p>協議後は、共通作業、装置類型ごとの作業、号機差分、レビュー・修正の実作業時間を役割別に見積もる。同じ期間に試作検証や兼務を差し引いて確保できる時間と比べる。照会の回答待ちは日程に織り込み、作業時間とは分ける。人手が足りない場合は、追加支援、初期範囲の変更、日程調整のどれを採るかを工場責任者が判断する。</p>
+<p>運用の承認は業務主管が担い、部門間の調整は全体の進行責任者が追う。MES担当は設計への影響を示し、承認した内容を要求と受入試験に反映する。既存の要求管理表に確認票番号を紐付け、決定・未決・前提・依存を区別して残す。</p>
+<p><strong>着手判断では、作業ごとに「着手可」「条件付きで着手」「判断まで保留」を合意する。</strong> 条件付きの作業には、仮定の有効期限、判断者、変更時にやり直す範囲を記す。これにより、一部の回答待ちで全体を止めずに、未決のまま進めるリスクも追える。</p>
+</section>
+
+</article></div>
+<dialog id="toc" aria-labelledby="toctitle">
+<header><h2 id="toctitle">ページ一覧</h2><button type="button" aria-label="閉じる" id="close">×</button></header>
+<nav id="list"></nav>
+</dialog>
+<nav id="controls" aria-label="スライド操作">
+<div id="track" aria-hidden="true"><span id="part"></span></div>
+<div class="tools">
+ <button type="button" id="tocbtn" title="ページ一覧（O）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg>目次</button>
+ <button type="button" id="reader" title="スライドと本文を切替（N）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 7h8M8 12h8M8 17h5"/></svg><span>本文を読む</span></button>
+</div>
+<div class="tools">
+ <button id="prev" aria-label="前のページ" title="前へ（←）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4L8 12L16 20"/></svg></button>
+ <output id="count" aria-live="polite">1 / 10</output>
+ <button id="next" aria-label="次のページ" title="次へ（→）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L16 12L8 20"/></svg></button>
+</div>
+<div class="tools">
+ <button id="print" title="スライドを印刷／PDF保存" aria-label="スライド印刷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v9H6zM17 10.8h2"/></svg><span class="hideSm">印刷</span></button>
+ <button id="full" title="全画面（F）" aria-label="全画面を切り替える"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span class="hideSm">全画面</span></button>
+</div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  const el=id=>document.getElementById(id), body=document.body, stage=el("stage"),
+  art=el("article"), toc=el("toc"), slides=Array.from(el("deck").children),
+  chapters=Array.from(art.querySelectorAll(".prose>section")), last=slides.length-1;
+  let index=0, reading=false, touch=null, frame=0;
+  const hashPage=()=>Math.max(0,Math.min(last,(parseInt(location.hash.slice(1).replace(/^s/,""),10)||1)-1));
+  function mark(n){
+    index=Math.max(0, Math.min(last, n));
+    slides.forEach((s,i)=>{s.classList.toggle("active",i===index);s.setAttribute("aria-hidden",i!==index?"true":"false");});
+    el("count").textContent=(index+1)+" / "+slides.length;
+    el("prev").disabled=index===0 && (!reading||art.scrollTop<6);
+    el("next").disabled=index===last;
+    el("part").style.width=100*(index+1)/slides.length+"%";
+    Array.from(el("list").children).forEach((b,i)=>b.setAttribute("aria-current",i===index?"true":"false"));
+    if(location.hash!=="#"+(index+1)){try{history.replaceState(null,"","#"+(index+1));}catch(e){}}
+  }
+  function fit(){
+    if(!reading){
+      const sc=Math.min(stage.clientWidth/1600,stage.clientHeight/900);
+      document.documentElement.style.setProperty("--scale",String(sc));
+    }else{
+      const first=art.querySelector(".illustration");
+      if(first)art.style.setProperty("--mini",first.offsetWidth/1600);
+    }
+  }
+  function go(n){
+    mark(n);
+    if(reading){
+      const top=chapters[index].getBoundingClientRect().top-art.getBoundingClientRect().top+art.scrollTop;
+      art.scrollTop=index===0?0:Math.max(0,top);
+    }
+  }
+  function changeMode(value, pos=index){
+    reading=value;body.classList.toggle("read",reading);
+    el("reader").querySelector("span").textContent=reading?"スライド表示":"本文を読む";
+    el("reader").setAttribute("aria-pressed",reading?"true":"false");
+    fit();go(pos);
+  }
+  function list(){if(toc.open){toc.close();return;}toc.showModal();el("list").children[index].focus();}
+  async function full(){
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if(document.fullscreenEnabled)await body.requestFullscreen();
+    }catch(e){el("full").hidden=true;}
+  }
+  for(const [i,section] of chapters.entries()){
+    const btn=document.createElement("button"),num=document.createElement("b");
+    const title=section.querySelector("h2").textContent.replace(/^\d{2}　/,"");
+    num.textContent=String(i+1).padStart(2,"0");
+    btn.append(num,document.createTextNode(i===0?"表紙と提案の要旨":title));el("list").appendChild(btn);
+    btn.onclick=()=>{toc.close();go(i);};
+    const view=document.createElement("div"),mini=document.createElement("div"),duplicate=slides[i].cloneNode(true);
+    view.className="illustration";view.tabIndex=0;view.setAttribute("role","button");view.setAttribute("aria-label","スライド"+(i+1)+"を大きく表示");
+    mini.className="mini";duplicate.removeAttribute("id");duplicate.setAttribute("aria-hidden","true");
+    duplicate.querySelectorAll("[id]").forEach(node=>{node.id="small-"+node.id;});
+    duplicate.querySelectorAll("[marker-end]").forEach(node=>node.setAttribute("marker-end",node.getAttribute("marker-end").replace("url(#","url(#small-")));
+    duplicate.classList.add("s"+(i+1));mini.appendChild(duplicate);view.appendChild(mini);section.prepend(view);
+    view.onclick=()=>changeMode(false,i);
+    view.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();changeMode(false,i);}};
+  }
+  el("prev").onclick=()=>go(index-1);el("next").onclick=()=>go(index+1);
+  el("reader").onclick=()=>changeMode(!reading);el("tocbtn").onclick=list;
+  el("close").onclick=()=>toc.close();
+  toc.addEventListener("click",e=>{if(e.target===toc)toc.close();});
+  el("full").onclick=full;if(!document.fullscreenEnabled)el("full").hidden=true;
+  el("print").onclick=()=>window.print();
+  window.addEventListener("hashchange",()=>go(hashPage()));
+  window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",fit);
+  art.addEventListener("scroll",()=>{
+    if(!reading||frame)return;frame=requestAnimationFrame(()=>{
+      frame=0;if(!reading)return;
+      let n=0;for(let i=1;i<chapters.length;i++)if(chapters[i].getBoundingClientRect().top<Math.min(160,art.clientHeight*.23))n=i;
+      if(n!==index)mark(n);else if(n===0)el("prev").disabled=art.scrollTop<6;
+    });
+  },{passive:true});
+  document.addEventListener("keydown",e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||toc.open)return;
+    if((e.key===" "||e.key==="Enter") && e.target.closest("button,[role=button]"))return;
+    const key=e.key.toLowerCase();
+    if(key==="n") changeMode(!reading);
+    else if(key==="f")full();
+    else if(key==="o")list();
+    else if(key==="arrowright"||(!reading&&["arrowdown","pagedown"," "].includes(key)))go(index+1);
+    else if(key==="arrowleft"||(!reading&&["arrowup","pageup"].includes(key)))go(index-1);
+    else if(key==="home")go(0);
+    else if(key==="end")go(last);
+    else return;
+    e.preventDefault();
+  });
+  stage.addEventListener("touchstart",e=>{touch=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  stage.addEventListener("touchmove",e=>{if(e.touches.length>1)touch=null;},{passive:true});
+  stage.addEventListener("touchend",e=>{
+    if(!touch || (window.visualViewport&&window.visualViewport.scale>1.02))return;
+    const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;
+    if(Math.abs(dx)>44 && Math.abs(dx)>1.4*Math.abs(dy))go(index+(dx>0?-1:1));
+  },{passive:true});
+  body.classList.add("js");
+  const narrow=window.matchMedia("(max-width: 760px) and (orientation:portrait)");
+  changeMode(narrow.matches,hashPage());
+  if(narrow.addEventListener)narrow.addEventListener("change",()=>changeMode(narrow.matches));
+  if(document.fonts)document.fonts.ready.then(fit);
+  window.addEventListener("pageshow",fit);
+})();
+
+</script>
+</body>
+</html>
